@@ -30,3 +30,12 @@ hash git &>/dev/null \
 #         "${HOME}/.dotfiles/.vscode/settings.json" \
 #         "${HOME}/Library/Application Support/Code/User/settings.json"
 # fi
+# cmux custom sidebars
+# cmux ignores a symlinked sidebars directory, so link each file instead.
+if [[ -d "${HOME}/.dotfiles/.cmux/sidebars" ]]; then
+    mkdir -p "${HOME}/.config/cmux/sidebars"
+    for f in "${HOME}/.dotfiles/.cmux/sidebars"/*(N); do
+        [[ -e "${HOME}/.config/cmux/sidebars/${f:t}" ]] \
+            || ln -s "$f" "${HOME}/.config/cmux/sidebars/${f:t}"
+    done
+fi
