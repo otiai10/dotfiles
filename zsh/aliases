@@ -20,7 +20,5 @@ alias stg='git diff --cached'
 alias com='git commit'
 
 # AI
-alias   yolo='claude --dangerously-skip-permissions'
 alias clauto='claude --permission-mode=auto'
-alias  yolox='codex --dangerously-bypass-approvals-and-sandbox'
 
