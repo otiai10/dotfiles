@@ -1,6 +1,6 @@
 
 " {{{ metaファイル
-set viminfo+=n~/.dotfiles/.vim/.viminfo
+execute 'set viminfo+=n' . expand('<sfile>:p:h') . '/.vim/.viminfo'
 " }}}
 
 " {{{ 文字エンコーディング

@@ -4,13 +4,15 @@
 # Command line path to installed software #
 ###########################################
 
+# Keep PATH entries unique (first occurrence wins)
+typeset -U path PATH
+
 # {{{ brew
 export PATH=${PATH}:/opt/homebrew/bin
 # }}}
 
-# {{{ asdf
-# TODO: mise へ移行する際、この asdf 初期化ブロックを `eval "$(mise activate zsh)"` に置き換える
-if [ -f "/opt/homebrew/opt/asdf/libexec/asdf.sh" ]; then . /opt/homebrew/opt/asdf/libexec/asdf.sh; fi
+# {{{ mise
+if command -v mise &>/dev/null; then eval "$(mise activate zsh)"; fi
 # }}}
 
 
@@ -25,11 +27,6 @@ export PATH=${PATH}:${GOPATH}/bin
 
 # {{{ uv (~/.local/bin)
 export PATH="$HOME/.local/bin:$PATH"
-# }}}
-
-# {{{ asdf
-# TODO: mise へ移行する際、このシムPATHを `$HOME/.local/share/mise/shims` に置き換える（もしくは上の activate 方式に一本化して削除）
-export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
 # }}}
 
 # {{{ VS Code `code` command, if Visual Studio Code is installed
