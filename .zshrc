@@ -1,3 +1,6 @@
+# Real location of this repo (resolves the ~/.zshrc symlink)
+export DOTFILES=${${(%):-%x}:A:h}
+
 # lang
 export LANG=ja_JP.UTF-8
 
@@ -5,16 +8,17 @@ export LANG=ja_JP.UTF-8
 setopt no_beep
 
 # History
-export HISTFILE=${HOME}/.dotfiles/.zsh/history
+export HISTFILE=${DOTFILES}/.zsh/history
 
 # complement
 setopt magic_equal_subst
 autoload -Uz compinit
-compinit -d ${HOME}/.dotfiles/.zsh/zcompdump
+compinit -d ${DOTFILES}/.zsh/zcompdump
+
+# Vim
+export VIMINIT="source ${DOTFILES}/.vimrc"
 
 # Others
-source ${HOME}/.dotfiles/.zsh/paths
-source ${HOME}/.dotfiles/.zsh/prompts
-source ${HOME}/.dotfiles/.zsh/aliases
-source ${HOME}/.dotfiles/.zsh/bootstrap
-source ${HOME}/.dotfiles/.zsh/secrets
+source ${DOTFILES}/.zsh/paths
+source ${DOTFILES}/.zsh/prompts
+source ${DOTFILES}/.zsh/aliases
