@@ -1,6 +1,6 @@
 ```sh
-git clone git@github.com:otiai10/dotfiles.git ~/.dotfiles   # any location works
-cd ~/.dotfiles
+git clone git@github.com:otiai10/dotfiles.git ~/proj/misc/dotfiles   # any location works
+cd ~/proj/misc/dotfiles
 make install   # symlinks, git/macOS settings, mise + tools (safe to re-run)
 exec zsh
 ```
