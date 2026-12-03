@@ -60,12 +60,14 @@ function rich() {
 ############################
 
 # タブタイトルをディレクトリ名+ブランチにする（プロンプト表示ごと）
+# ブランチ名は外部由来なので print -P（prompt_subst 下で $(...) が実行される）に通さない
 function precmd() {
+    local _dir=${(%):-%1~}
     local _br=$(git symbolic-ref --short HEAD 2>/dev/null)
     if [[ -n $_br ]]; then
-        print -Pn "\033]2;%1~ ($_br)\007"
+        printf '\033]2;%s (%s)\007' "$_dir" "$_br"
     else
-        print -Pn "\033]2;%1~\007"
+        printf '\033]2;%s\007' "$_dir"
     fi
 }
 

@@ -1,6 +1,9 @@
 
 " {{{ metaファイル
-execute 'set viminfo+=n' . expand('<sfile>:p:h') . '/.vim/.viminfo'
+" このファイルのあるディレクトリ (dotfiles/vim) を runtime として使う
+let s:dir = expand('<sfile>:p:h')
+execute 'set runtimepath^=' . s:dir
+execute 'set viminfo+=n' . s:dir . '/.viminfo'
 " }}}
 
 " {{{ 文字エンコーディング
