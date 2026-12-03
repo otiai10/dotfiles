@@ -18,6 +18,21 @@ exec zsh
 and before installing mise, Claude Code and Codex (Homebrew casks; update them with
 `brew upgrade`). `YES=1 make install` answers yes to everything.
 
+## Where each tool comes from
+
+Every tool has exactly one install source. Before adding a tool, pick it with this rule:
+
+| Use | When | Examples | Add it to |
+|---|---|---|---|
+| **mise** | Language runtimes and project tooling whose version can differ per project | go, node, pnpm, ecspresso | `config/mise/config.toml` |
+| **Homebrew** | Standalone apps used the same way everywhere, always on the latest version | Claude Code, Codex (casks) | `scripts/tools.sh` |
+
+- Don't install the same tool from two sources (e.g. `pnpm add -g`, `npm i -g`, or a
+  `curl | sh` installer next to mise/Homebrew): PATH order then decides which copy runs.
+- No global packages via pnpm/npm. A CLI that ships as an npm package goes to mise
+  (`"npm:<pkg>" = "latest"`) or Homebrew, following the rule above.
+- Versions are `latest`; pin a version per project (`mise.toml` in that repo), not here.
+
 ## Layout
 
 | Path | Used as |
