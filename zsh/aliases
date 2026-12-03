@@ -19,6 +19,3 @@ alias cho='git checkout'
 alias stg='git diff --cached'
 alias com='git commit'
 
-# AI
-alias clauto='claude --permission-mode=auto'
-
