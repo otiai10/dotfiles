@@ -29,14 +29,6 @@ export PATH=${PATH}:${GOPATH}/bin
 export PATH="$HOME/.local/bin:$PATH"
 # }}}
 
-# {{{ VS Code `code` command, if Visual Studio Code is installed
-if [ -d "/Applications/Visual Studio Code.app/Contents/Resources/app/bin" ]; then
-  export PATH="$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
-else
-  echo "Visual Studio Code is not installed"
-fi
-# }}}
-
 # {{{ Google Cloud SDK.
 if [ -f "$HOME/.google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/.google-cloud-sdk/path.zsh.inc"; fi
 if [ -f "$HOME/.google-cloud-sdk/completion.zsh.inc" ]; then . "$HOME/.google-cloud-sdk/completion.zsh.inc"; fi
