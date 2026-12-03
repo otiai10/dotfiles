@@ -1,0 +1,9 @@
+# Read by every zsh, including non-interactive ones (scripts, editors,
+# AI agents). Keep it small: only what those shells need to find tools.
+
+# mise-managed tools via shims (interactive shells use `mise activate`
+# from zsh/paths instead, which takes precedence)
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+
+# Rust toolchain, if installed with rustup
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
