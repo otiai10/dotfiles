@@ -1,6 +1,6 @@
 #!/bin/sh
-# Install mise and the tools in config/mise/config.toml, plus Claude Code
-# and Codex as Homebrew casks.
+# Install mise and the tools in config/mise/config.toml, plus pnpm,
+# Claude Code and Codex via Homebrew.
 set -eu
 DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
 . "$DOTFILES/scripts/lib.sh"
@@ -21,18 +21,20 @@ fi
 
 mise install
 
-# AI coding agents: Homebrew casks (checksummed; update with `brew upgrade`).
-cask() {
-    name=$1 cask=$2 cmd=$3
-    if brew list --cask "$cask" >/dev/null 2>&1; then
+# Tools that don't need per-project versions: Homebrew (checksummed; update
+# with `brew upgrade`). Asked only when not installed yet.
+brew_pkg() {
+    name=$1 kind=$2 pkg=$3 cmd=$4   # kind: --formula | --cask
+    if brew list "$kind" "$pkg" >/dev/null 2>&1; then
         echo "ok    $name"
     elif command -v "$cmd" >/dev/null 2>&1; then
         warn "$name is installed outside Homebrew ($(command -v "$cmd")); leaving it as is."
-    elif ask "$name is not installed. Install it now with 'brew install --cask $cask'?"; then
-        brew install --cask "$cask"
+    elif ask "$name is not installed. Install it now with 'brew install $kind $pkg'?"; then
+        brew install "$kind" "$pkg"
     else
-        echo "SKIP  $name  (to install later: brew install --cask $cask)"
+        echo "SKIP  $name  (to install later: brew install $kind $pkg)"
     fi
 }
-cask "Claude Code" claude-code claude
-cask "Codex" codex codex
+brew_pkg "pnpm"        --formula pnpm        pnpm
+brew_pkg "Claude Code" --cask    claude-code claude
+brew_pkg "Codex"       --cask    codex       codex

@@ -10,12 +10,12 @@ Fork this repo, then:
 ```sh
 git clone git@github.com:<you>/dotfiles.git
 cd dotfiles
-make install   # symlinks, git settings, mise + tools, Claude Code / Codex (safe to re-run)
+make install   # symlinks, git settings, mise + tools, pnpm / Claude Code / Codex (safe to re-run)
 exec zsh
 ```
 
 `make install` asks y/N before replacing an existing file (it is kept as `*.bak`)
-and before installing mise, Claude Code and Codex (Homebrew casks; update them with
+and before installing mise, pnpm, Claude Code and Codex (via Homebrew; update them with
 `brew upgrade`). `YES=1 make install` answers yes to everything.
 
 ## Layout
