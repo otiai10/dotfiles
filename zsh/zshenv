@@ -1,6 +1,12 @@
 # Read by every zsh, including non-interactive ones (scripts, editors,
 # AI agents). Keep it small: only what those shells need to find tools.
 
+# Homebrew (Apple Silicon / Intel)
+for _brew in /opt/homebrew/bin /usr/local/bin; do
+    [ -x "$_brew/brew" ] && { export PATH="$_brew:$PATH"; break; }
+done
+unset _brew
+
 # mise-managed tools via shims (interactive shells use `mise activate`
 # from zsh/paths instead, which takes precedence)
 export PATH="$HOME/.local/share/mise/shims:$PATH"
