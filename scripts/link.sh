@@ -1,0 +1,46 @@
+#!/bin/sh
+# Symlink files from this repo into $HOME.
+#   - already linked          -> ok
+#   - dangling symlink        -> re-pointed (e.g. after moving the repo)
+#   - something else is there -> asks whether to back it up and link
+set -eu
+DOTFILES=$(cd "$(dirname "$0")/.." && pwd)
+. "$DOTFILES/scripts/lib.sh"
+
+skipped=""
+
+link() {
+    src=$1 dst=$2
+    if [ -L "$dst" ] && [ "$(readlink "$dst")" = "$src" ]; then
+        echo "ok    $dst"
+    elif [ -L "$dst" ] && [ ! -e "$dst" ]; then
+        ln -sfn "$src" "$dst" && echo "fix   $dst"
+    elif [ -e "$dst" ] || [ -L "$dst" ]; then
+        if ask "$dst already exists. Move it to a backup and link to dotfiles?"; then
+            bak="$dst.bak"
+            if [ -e "$bak" ] || [ -L "$bak" ]; then bak="$dst.bak.$(date +%Y%m%d%H%M%S)"; fi
+            mv "$dst" "$bak" && ln -s "$src" "$dst" && echo "link  $dst (old one saved as $bak)"
+        else
+            echo "SKIP  $dst"
+            skipped="$skipped
+  $dst"
+        fi
+    else
+        mkdir -p "$(dirname "$dst")" && ln -s "$src" "$dst" && echo "link  $dst"
+    fi
+}
+
+link "$DOTFILES/zsh/zshrc" "$HOME/.zshrc"
+link "$DOTFILES/zsh/zshenv" "$HOME/.zshenv"
+link "$DOTFILES/config/mise/config.toml" "$HOME/.config/mise/config.toml"
+# cmux ignores a symlinked sidebars directory, so link each file instead.
+for f in "$DOTFILES"/config/cmux/sidebars/*; do
+    [ -e "$f" ] || continue
+    link "$f" "$HOME/.config/cmux/sidebars/$(basename "$f")"
+done
+
+if [ -n "$skipped" ]; then
+    warn "
+These were left as is, so the dotfiles version is NOT in effect:$skipped
+Run 'make link' again and answer y, or merge them by hand."
+fi
