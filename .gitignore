@@ -4,3 +4,4 @@ vim/.viminfo
 vim/viminfo
 zsh/history
 zsh/zcompdump
+config/cmux/*.cmux-write.lock
