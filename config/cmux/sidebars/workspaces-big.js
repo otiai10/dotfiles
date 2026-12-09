@@ -484,20 +484,6 @@ function pulse(state) {
   return (data.clock()?.second ?? 0) % 2 === 0 ? 1 : 0.25;
 }
 
-// RUNNING wave: a bright crest travels left to right over the word, trailing
-// a short fade back to the base blue. The runtime redraws only on the clock
-// tick (~1s), so speed is WAVE_STEP letters per tick. Other states keep their
-// flat color.
-const WAVE_STEP = 3;
-const LABEL_SLOTS = Math.max(...Object.values(STATE_LABEL).map((l) => l.length - l.indexOf(" ")));
-const WAVE = ["#FFFFFF", "#B5DCFF", "#7DC2FF"];
-function waveColor(state, i) {
-  if (state !== "working") return STATE_COLOR[state] ?? "secondary";
-  const len = labelPart(state, 1).length - 1; // letters, without the leading space
-  const behind = ((((data.clock()?.second ?? 0) * WAVE_STEP - (i - 1)) % len) + len) % len;
-  return WAVE[behind] ?? STATE_COLOR.working;
-}
-
 function workspaceRow(w, entry) {
   // The title owns the FULL row width; badge, pin, and close button FLOAT
   // over the title row's trailing edge (ZStack topTrailing) instead of reserving layout.
@@ -539,14 +525,12 @@ function workspaceRow(w, entry) {
           .opacity(() => pulse(agentState(w())))
           // Same priority as the word: a long directory must give way, not the glyph.
           .layoutPriority(2),
-        // One Text per letter so RUNNING can carry a wave (see waveColor).
-        ...Array.from({ length: LABEL_SLOTS }, (_, i) =>
-          Text(() => labelPart(agentState(w()), 1)[i] ?? "")
-            .font(10)
-            .weight("semibold")
-            .monospaced()
-            .color(() => waveColor(agentState(w()), i))
-            .layoutPriority(2)),
+        Text(() => labelPart(agentState(w()), 1))
+          .font(10)
+          .weight("semibold")
+          .monospaced()
+          .color(() => STATE_COLOR[agentState(w())] ?? "secondary")
+          .layoutPriority(2),
         Spacer({ minLength: 6 }),
         // Directory sits right-aligned on the status line, below the badge row.
         // Parent is dim and truncates first; the basename is white and holds its width.
