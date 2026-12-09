@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "regroup-on-workspace-created",
+      "when": {
+        "event": "workspace.created"
+      },
+      "then": [
+        {
+          "action": "run",
+          "command": "$HOME/.config/cmux/regroup"
+        }
+      ]
+    },
+    {
+      "id": "regroup-on-agent-session-start",
+      "when": {
+        "event": "agent.hook.SessionStart"
+      },
+      "rate_limit": {
+        "interval_seconds": 10,
+        "maximum": 1
+      },
+      "then": [
+        {
+          "action": "run",
+          "command": "$HOME/.config/cmux/regroup"
+        }
+      ]
+    },
+    {
+      "id": "regroup-on-prompt-submitted",
+      "when": {
+        "event": "workspace.prompt.submitted"
+      },
+      "rate_limit": {
+        "interval_seconds": 10,
+        "maximum": 1
+      },
+      "then": [
+        {
+          "action": "run",
+          "command": "$HOME/.config/cmux/regroup"
+        }
+      ]
+    }
+  ]
+}

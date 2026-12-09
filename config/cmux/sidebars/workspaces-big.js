@@ -243,6 +243,27 @@ const flatEntries = computed(() => {
   return [...pinned, ...rest];
 });
 
+// A thin rule marks where one group ends and the next thing begins: above
+// every group header (except at the very top) and above the first ungrouped
+// row after a group. It lives INSIDE the row (not as its own entry) so the
+// flat drag index is untouched.
+const RULE_COLOR = "#7f7f7f55";
+function ruleAbove(entryId) {
+  const es = flatEntries();
+  const i = es.findIndex((x) => x.id === entryId);
+  if (i <= 0) return false;
+  return es[i].kind === "header" || (!es[i].groupId && !!es[i - 1].groupId);
+}
+function withRule(entryId, row) {
+  const h = (n) => () => ({ height: ruleAbove(entryId) ? n : 0 });
+  return VStack({ spacing: 0 }, [
+    Rectangle().fill("clear").frame(h(5)),
+    Rectangle().fill(RULE_COLOR).frame(h(1)),
+    Rectangle().fill("clear").frame(h(5)),
+    row,
+  ]).frame({ maxWidth: "infinity" });
+}
+
 // --- drop resolution ---------------------------------------------------------
 // `index` is the dragged row's slot in the flat list (headers included).
 // `extra.side` resolves the ambiguous boundary slots: "above" nests with the
@@ -469,7 +490,7 @@ function workspaceRow(w, entry) {
   // No fades anywhere (they read as glitches when they appear); overflow
   // truncates with a plain ellipsis, and a title too long to fit starts
   // marqueeing after the hover holds 0.5s.
-  return ZStack({ alignment: "topTrailing" }, [
+  return withRule(entry().id, ZStack({ alignment: "topTrailing" }, [
     VStack({ alignment: "leading", spacing: 2 }, [
       HStack({ spacing: 0 }, [
         Text(() => titlePart(w(), 0))
@@ -524,7 +545,8 @@ function workspaceRow(w, entry) {
           .monospaced()
           .lineLimit(1)
           .truncation("head")
-          .color(SOFT_WHITE)
+          // Workspace color (set per repo) tints the basename; white when unset.
+          .color(() => w()?.color ?? SOFT_WHITE)
           // Same priority as the status label, so only the parent gives way.
           .layoutPriority(2),
       ]),
@@ -563,7 +585,7 @@ function workspaceRow(w, entry) {
     .cornerRadius(8)
     .background(() => (isMultiSelected(w()) ? "#4C9EEB33" : (isSelected(w()) ? "#7f7f7f3d" : null)))
     .hoverBackground(() => (isMultiSelected(w()) ? "#4C9EEB33" : (isSelected(w()) ? "#7f7f7f3d" : "#7f7f7f24")))
-    .frame({ maxWidth: "infinity" })
+    .frame({ maxWidth: "infinity" }))
     .block(() => (entry().groupId ? "h:" + entry().groupId : null))
     .dragSet(() => (isMultiSelected(w()) ? "multi" : null))
     .onTap((payload) => handleRowClick(w(), payload))
@@ -603,14 +625,14 @@ function groupHeader(groupId) {
   const anchor = () => (data.workspaces() ?? []).find((w) => w.id === g().anchorId);
   const groupAct = (action) => () =>
     cmux("workspace.group.action", { group_id: groupId, action });
-  return HStack({ spacing: 6 }, [
+  return withRule("h:" + groupId, HStack({ spacing: 6 }, [
     // The chevron toggles collapse; clicking anywhere else selects the
     // group's anchor workspace (built-in sidebar behavior). Chevron only,
     // no folder icon. One glyph that ROTATES (right -> down on expand):
     // rotation animates as one motion with the accordion, and the fixed box
     // keeps the header height constant.
     Image("chevron.right")
-      .font(10).weight("semibold").color("tertiary")
+      .font(10).weight("semibold").color(() => g().color ?? "tertiary")
       .rotation(() => (isCollapsed(g()) ? 0 : 90))
       .frame({ width: 14, height: 16 })
       .onTap(() => toggleCollapse(g())),
@@ -624,7 +646,7 @@ function groupHeader(groupId) {
     .cornerRadius(8)
     .background(() => (isSelected(anchor()) ? "#7f7f7f3d" : null))
     .hoverBackground(() => (isSelected(anchor()) ? "#7f7f7f3d" : "#7f7f7f1c"))
-    .frame({ maxWidth: "infinity" })
+    .frame({ maxWidth: "infinity" }))
     .fixed()
     .block("h:" + groupId)
     .onTap(() => selectWorkspace(anchor()?.id))

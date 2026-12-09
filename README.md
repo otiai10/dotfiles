@@ -41,7 +41,8 @@ Every tool has exactly one install source. Before adding a tool, pick it with th
 | `zsh/zshenv` | `~/.zshenv` (symlink); makes Homebrew and mise tools visible to non-interactive shells |
 | `vim/vimrc` | loaded via `VIMINIT`; `vim/` is prepended to `runtimepath` |
 | `git/gitignore_global` | `core.excludesFile` |
-| `config/` | mirrors `~/.config/` (`mise/config.toml`, `cmux/cmux.json`, `cmux/sidebars/*`) |
+| `config/` | mirrors `~/.config/` (`mise/config.toml`, `cmux/cmux.json`, `cmux/regroup`, `cmux/sidebars/*`) |
+| `cmuxterm/automations.json` | cmux automation rules (`~/.cmuxterm/`): runs `cmux/regroup` to group workspaces by repository |
 
 Make it yours: edit `zsh/paths`, `zsh/aliases` and `config/mise/config.toml` freely.
 

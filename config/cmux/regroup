@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Regroup cmux workspaces by repository and give each repository one color.
+
+  - Workspaces are keyed by the repository they sit in (a git worktree or a
+    subdirectory counts as its repository); outside git, by their directory.
+  - A repository with two or more workspaces gets a sidebar group. The group
+    header is an empty shell cmux creates for it, so no real workspace is
+    hidden behind the header.
+  - A header must stay an empty shell. When a real workspace has become the
+    header (the shell was closed and cmux promoted a member), or an agent was
+    started in the shell, the group is rebuilt around a fresh shell and that
+    workspace becomes an ordinary member.
+  - A workspace without a color takes its repository's color. Colors that are
+    already set are kept.
+
+Nothing is ever closed, and a workspace is never moved out of a healthy group.
+Safe to re-run; cmuxterm/automations.json runs it whenever a workspace is
+created, an agent session starts, or a prompt is submitted.
+
+Usage: regroup [--dry-run]
+"""
+import fcntl
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+# Blue and yellow are left out: the sidebar uses them for RUNNING / INPUT.
+AGENTS = {"claude", "codex", "gemini"}
+PALETTE = ["#FF8A65", "#B2FF86", "#C792EA", "#F48FB1", "#4DD0C4", "#9FA8DA", "#BCAAA4", "#A5D6A7"]
+DRY = "--dry-run" in sys.argv[1:]
+ENV = dict(os.environ, CMUX_QUIET="1")
+# cmux runs automations with a bare PATH, so fall back to the app bundle.
+CMUX = shutil.which("cmux") or "/Applications/cmux.app/Contents/Resources/bin/cmux"
+
+
+def cmux(*args, mutate=False):
+    if mutate:
+        print(("would: " if DRY else "") + "cmux " + " ".join(args))
+        if DRY:
+            return None
+    out = subprocess.run([CMUX, *args], capture_output=True, text=True, env=ENV)
+    if out.returncode != 0:
+        sys.exit(f"cmux {' '.join(args)} failed: {out.stderr.strip() or out.stdout.strip()}")
+    return out.stdout
+
+
+def repo_of(directory):
+    """Main checkout of the repository containing `directory`, else `directory`."""
+    if not directory or not os.path.isdir(directory):
+        return directory
+    out = subprocess.run(
+        ["git", "-C", directory, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        capture_output=True, text=True,
+    )
+    common = out.stdout.strip()
+    if out.returncode == 0 and os.path.basename(common) == ".git":
+        return os.path.dirname(common)
+    return directory.rstrip("/")
+
+
+def agent_workspaces():
+    """Refs of workspaces that have an agent process running in them."""
+    refs, current = set(), None
+    for line in cmux("top", "--all", "--processes", "--format", "tsv").splitlines():
+        col = line.split("\t")
+        if len(col) < 7:
+            continue
+        kind, ident, name = col[3], col[4], col[6]
+        if kind == "workspace":
+            current = ident
+        elif kind == "process" and current and os.path.basename(name) in AGENTS:
+            refs.add(current)
+    return refs
+
+
+def main():
+    # One run at a time: two overlapping runs could each create the same group.
+    lock = open(os.path.join(tempfile.gettempdir(), "cmux-regroup.lock"), "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+
+    workspaces = json.loads(cmux("workspace", "list", "--json"))["workspaces"]
+    groups = json.loads(cmux("workspace-group", "list", "--json"))["groups"]
+
+    by_ref = {w["ref"]: w for w in workspaces}
+    with_agent = agent_workspaces() | {w["ref"] for w in workspaces if w["latest_submitted_at"]}
+
+    # A header is healthy while it is the empty shell cmux generated for it.
+    # Otherwise dissolve the group (members are kept) and let the pass below
+    # rebuild it around a fresh shell, with the same name, color and state.
+    remembered = {}  # repo -> the dissolved group
+    for g in list(groups):
+        anchor = g["anchor_workspace_ref"]
+        if g["anchor_workspace_is_generated"] and anchor not in with_agent:
+            continue
+        cmux("workspace-group", "ungroup", g["ref"], mutate=True)
+        groups.remove(g)
+        if anchor in by_ref:
+            remembered.setdefault(repo_of(by_ref[anchor]["current_directory"]), g)
+            if g["anchor_workspace_is_generated"]:  # the shell was titled after the group
+                cmux("workspace-action", "--workspace", anchor, "--action", "clear-name", mutate=True)
+
+    headers = {g["anchor_workspace_ref"] for g in groups}
+    group_of = {ref: g for g in groups for ref in g["member_workspace_refs"]}
+
+    repos = {}  # repo path -> real (non-header) workspaces
+    for w in workspaces:
+        if w["ref"] not in headers:
+            repos.setdefault(repo_of(w["current_directory"]), []).append(w)
+
+    # A group belongs to the repository of its header (or of its anchor).
+    group_for = {}
+    for g in groups:
+        anchor = by_ref.get(g["anchor_workspace_ref"])
+        if anchor:
+            group_for.setdefault(repo_of(anchor["current_directory"]), g)
+
+    # One color per repository: reuse whatever it already has, else the first free one.
+    color_for = {}
+    for repo, members in repos.items():
+        g = group_for.get(repo)
+        old = remembered.get(repo)
+        seen = [x["custom_color"] for x in (g, old) if x and x["custom_color"]]
+        seen += [w["custom_color"] for w in members if w["custom_color"]]
+        if seen:
+            color_for[repo] = seen[0]
+    for repo in sorted(repos):
+        if repo not in color_for:
+            free = [c for c in PALETTE if c not in color_for.values()]
+            color_for[repo] = (free or PALETTE)[0 if free else len(color_for) % len(PALETTE)]
+
+    names = [os.path.basename(r) for r in repos]
+    for repo in sorted(repos):
+        members, color, g = repos[repo], color_for[repo], group_for.get(repo)
+
+        if g is None and len(members) >= 2:
+            old = remembered.get(repo)
+            base = os.path.basename(repo)
+            name = old["name"] if old else base if names.count(base) == 1 else "/".join(repo.split("/")[-2:])
+            out = cmux("workspace-group", "create", "--name", name, "--cwd", repo, "--json", mutate=True)
+            g = json.loads(out)["group"] if out else {"ref": f"<new group {name}>", "custom_color": None}
+            for flag, verb in (("is_pinned", "pin"), ("is_collapsed", "collapse")):
+                if old and old[flag]:
+                    cmux("workspace-group", verb, g["ref"], mutate=True)
+        if g is not None:
+            if not g["custom_color"]:
+                cmux("workspace-group", "set-color", g["ref"], "--hex", color, mutate=True)
+            for w in members:
+                if w["ref"] not in group_of:  # never pull a workspace out of another group
+                    cmux("workspace-group", "add", "--group", g["ref"], "--workspace", w["ref"], mutate=True)
+
+        for w in members:
+            if not w["custom_color"]:
+                cmux("workspace-action", "--workspace", w["ref"], "--action", "set-color", "--color", color, mutate=True)
+
+    print("regroup: done" + (" (dry run, nothing changed)" if DRY else ""))
+
+
+if __name__ == "__main__":
+    main()
