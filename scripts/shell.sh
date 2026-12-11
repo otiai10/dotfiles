@@ -18,12 +18,15 @@ case "$current" in
         ;;
 esac
 
-if ask "Your login shell is ${current:-unknown}. Change it to $ZSH with 'chsh -s $ZSH'? (asks for your password)"; then
+if ask "$(t "Your login shell is ${current:-unknown}. Change it to $ZSH with 'chsh -s $ZSH'? (asks for your password)" \
+            "ログインシェルが ${current:-unknown} です。'chsh -s $ZSH' で $ZSH に変更しますか？（パスワードを聞かれます）")"; then
     if chsh -s "$ZSH"; then
-        echo "done  login shell is now $ZSH (open a new terminal window to use it)"
+        echo "done  $(t "login shell is now $ZSH (open a new terminal window to use it)" \
+                        "ログインシェルを $ZSH に変更しました（新しいターミナルウィンドウを開くと反映されます）")"
     else
-        warn "chsh failed. Run 'chsh -s $ZSH' yourself."
+        warn "$(t "chsh failed. Run 'chsh -s $ZSH' yourself." \
+                  "chsh に失敗しました。'chsh -s $ZSH' を手で実行してください。")"
     fi
 else
-    echo "SKIP  login shell  (to change it later: chsh -s $ZSH)"
+    echo "SKIP  login shell  ($(t "to change it later: chsh -s $ZSH" "後で変更するには: chsh -s $ZSH"))"
 fi
