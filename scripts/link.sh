@@ -47,6 +47,29 @@ for f in "$DOTFILES"/config/cmux/sidebars/*; do
     link "$f" "$HOME/.config/cmux/sidebars/$(basename "$f")"
 done
 
+# Which sidebar cmux shows is kept in its app preferences, not in cmux.json,
+# so linking the file is not enough: select it once through the cmux CLI.
+select_sidebar() {
+    name=$1
+    cmux=$(command -v cmux || echo /Applications/cmux.app/Contents/Resources/bin/cmux)
+    [ -x "$cmux" ] || return 0  # cmux is not installed
+    current=$(defaults read com.cmuxterm.app cmuxExtensionSidebarProviderId 2>/dev/null || true)
+    if [ "$current" = "cmux.sidebar.custom.$name" ]; then
+        echo "ok    cmux sidebar $name"
+    elif ask "$(t "Switch the cmux sidebar to $name?" "cmux のサイドバーを ${name} に切り替えますか？")"; then
+        if "$cmux" sidebar select "$name" >/dev/null 2>&1; then
+            echo "set   cmux sidebar $name"
+        else
+            echo "SKIP  cmux sidebar $name"
+            warn "$(t "Could not switch the sidebar (is cmux running?). Run later: cmux sidebar select $name" \
+                      "サイドバーを切り替えられませんでした（cmux は起動していますか？）。あとで実行してください: cmux sidebar select $name")"
+        fi
+    else
+        echo "SKIP  cmux sidebar $name"
+    fi
+}
+select_sidebar workspaces-big
+
 if [ -n "$skipped" ]; then
     warn "$(t "
 These were left as is, so the dotfiles version is NOT in effect:$skipped

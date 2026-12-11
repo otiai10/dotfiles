@@ -4,6 +4,9 @@
     "renderer" : "inProcess"
   },
   "schemaVersion" : 1,
+  "sidebar" : {
+    "showNotificationMessage" : false
+  },
   "shortcuts": {
     "bindings": {
       "nextSidebarTab": "cmd+down",
