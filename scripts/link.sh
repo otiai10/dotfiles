@@ -16,10 +16,11 @@ link() {
     elif [ -L "$dst" ] && [ ! -e "$dst" ]; then
         ln -sfn "$src" "$dst" && echo "fix   $dst"
     elif [ -e "$dst" ] || [ -L "$dst" ]; then
-        if ask "$dst already exists. Move it to a backup and link to dotfiles?"; then
+        if ask "$(t "$dst already exists. Move it to a backup and link to dotfiles?" \
+                    "$dst はすでにあります。バックアップに移して dotfiles へのリンクに置き換えますか？")"; then
             bak="$dst.bak"
             if [ -e "$bak" ] || [ -L "$bak" ]; then bak="$dst.bak.$(date +%Y%m%d%H%M%S)"; fi
-            mv "$dst" "$bak" && ln -s "$src" "$dst" && echo "link  $dst (old one saved as $bak)"
+            mv "$dst" "$bak" && ln -s "$src" "$dst" && echo "link  $dst ($(t "old one saved as $bak" "元のファイルは $bak に保存しました"))"
         else
             echo "SKIP  $dst"
             skipped="$skipped
@@ -47,7 +48,9 @@ for f in "$DOTFILES"/config/cmux/sidebars/*; do
 done
 
 if [ -n "$skipped" ]; then
-    warn "
+    warn "$(t "
 These were left as is, so the dotfiles version is NOT in effect:$skipped
-Run 'make link' again and answer y, or merge them by hand."
+Run 'make link' again and answer y, or merge them by hand." "
+次のファイルはそのまま残したため、dotfiles の設定は反映されていません:$skipped
+もう一度 'make link' を実行して y と答えるか、手で内容をまとめてください。")"
 fi

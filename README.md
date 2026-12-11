@@ -24,6 +24,11 @@ exec zsh
 before changing your login shell to zsh, and before installing mise, Claude Code
 and Codex (Homebrew casks; update them with `brew upgrade`). `YES=1 make install` answers yes to everything.
 
+Prompts and notes follow your locale at run time: Japanese when `DOTFILES_LANG`,
+`LC_ALL`, `LC_MESSAGES` or `LANG` (first one set) starts with `ja`, otherwise English.
+`zsh/zshrc` sets `LANG=ja_JP.UTF-8`, so re-runs from this zsh are in Japanese; to keep
+English, run `DOTFILES_LANG=en make install` or change `LANG` in `zsh/zshrc`.
+
 ## Where each tool comes from
 
 Every tool has exactly one install source. Before adding a tool, pick it with this rule:
