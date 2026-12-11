@@ -21,7 +21,8 @@ exec zsh
 ```
 
 `make install` asks y/N before replacing an existing file (it is kept as `*.bak`),
-before changing your login shell to zsh, and before installing mise, Claude Code
+before replacing your global gitignore setting (`core.excludesFile`; the old value
+is printed), before changing your login shell to zsh, and before installing mise, Claude Code
 and Codex (Homebrew casks; update them with `brew upgrade`). `YES=1 make install` answers yes to everything.
 
 Prompts and notes follow your locale at run time: Japanese when `DOTFILES_LANG`,
@@ -57,4 +58,4 @@ Every tool has exactly one install source. Before adding a tool, pick it with th
 
 Make it yours: edit `zsh/paths`, `zsh/aliases` and `config/mise/config.toml` freely.
 
-To move the repo later: `mv` it, then run `make link config` from the new location (dangling links are re-pointed).
+To move the repo later: `mv` it, then run `make link config` from the new location (dangling links and the `core.excludesFile` setting are re-pointed).
