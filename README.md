@@ -1,7 +1,13 @@
 ## Requirements
 
-- macOS with zsh (the default shell)
-- [Homebrew](https://brew.sh)
+- macOS (zsh is the login shell by default; if yours is not, `make install`
+  offers to switch it with `chsh -s /bin/zsh`)
+- Xcode Command Line Tools: `xcode-select --install` (provides `git`, `make`
+  and `python3`)
+- [Homebrew](https://brew.sh), on your PATH (follow the `brew shellenv` step
+  the installer prints at the end)
+
+mise, Claude Code and Codex are installed by `make install`; you don't need them beforehand.
 
 ## Setup
 
@@ -10,13 +16,13 @@ Fork this repo, then:
 ```sh
 git clone git@github.com:<you>/dotfiles.git
 cd dotfiles
-make install   # symlinks, git settings, mise + tools, Claude Code / Codex (safe to re-run)
+make install   # symlinks, git settings, mise + tools, Claude Code / Codex, login shell (safe to re-run)
 exec zsh
 ```
 
-`make install` asks y/N before replacing an existing file (it is kept as `*.bak`)
-and before installing mise, Claude Code and Codex (Homebrew casks; update them with
-`brew upgrade`). `YES=1 make install` answers yes to everything.
+`make install` asks y/N before replacing an existing file (it is kept as `*.bak`),
+before changing your login shell to zsh, and before installing mise, Claude Code
+and Codex (Homebrew casks; update them with `brew upgrade`). `YES=1 make install` answers yes to everything.
 
 ## Where each tool comes from
 
