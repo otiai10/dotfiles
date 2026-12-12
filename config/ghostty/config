@@ -1,0 +1,35 @@
+# Ghostty (also read by cmux). Linked to ~/.config/ghostty/config by `make link`.
+# Keep the settings here only: Ghostty on macOS also reads
+# ~/Library/Application Support/com.mitchellh.ghostty/config after this file,
+# and anything set there overrides this one.
+
+shell-integration = zsh
+clipboard-read = allow
+clipboard-write = allow
+copy-on-select = clipboard
+macos-option-as-alt = true
+
+window-height = 100
+window-width = 200
+window-step-resize = true
+tab-inherit-working-directory = false
+split-inherit-working-directory = true
+
+background = #000000
+background-opacity = 0.8
+cursor-style-blink = false
+palette = 2=#B2FF86
+palette = 3=#FFD584
+palette = 4=#45A9FF
+palette = 12=#0075FF
+
+font-size = 20
+font-family = Ricty
+font-family-bold = Ricty
+font-family-italic = Ricty
+font-family-bold-italic = Ricty
+
+keybind = cmd+shift+left=goto_split:left
+keybind = cmd+shift+right=goto_split:right
+keybind = cmd+shift+up=goto_split:up
+keybind = cmd+shift+down=goto_split:down
