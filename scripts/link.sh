@@ -41,6 +41,30 @@ link "$DOTFILES/config/cmux/cmux.json" "$HOME/.config/cmux/cmux.json"
 # run it whenever a workspace is created or a prompt is submitted.
 link "$DOTFILES/config/cmux/regroup" "$HOME/.config/cmux/regroup"
 link "$DOTFILES/cmuxterm/automations.json" "$HOME/.cmuxterm/automations.json"
+# Ghostty (and cmux, which reads the same file).
+link "$DOTFILES/config/ghostty/config" "$HOME/.config/ghostty/config"
+
+# Ghostty on macOS also reads this file after ~/.config/ghostty/config, and
+# whatever it sets wins. Move it aside so the dotfiles version is the only one.
+retire_ghostty_appsupport() {
+    old="$HOME/Library/Application Support/com.mitchellh.ghostty/config"
+    if [ ! -e "$old" ] && [ ! -L "$old" ]; then
+        echo "ok    $old ($(t "not present" "ありません"))"
+    elif [ ! -s "$old" ]; then
+        echo "ok    $old ($(t "empty" "空です"))"
+    elif ask "$(t "$old overrides the dotfiles Ghostty config. Move it to a backup?" \
+                  "$old が dotfiles の Ghostty 設定を上書きしています。バックアップに移しますか？")"; then
+        bak="$old.bak"
+        if [ -e "$bak" ] || [ -L "$bak" ]; then bak="$old.bak.$(date +%Y%m%d%H%M%S)"; fi
+        mv "$old" "$bak" && echo "move  $old ($(t "saved as $bak" "${bak} に保存しました"))"
+    else
+        echo "SKIP  $old"
+        skipped="$skipped
+  $old"
+    fi
+}
+retire_ghostty_appsupport
+
 # cmux ignores a symlinked sidebars directory, so link each file instead.
 for f in "$DOTFILES"/config/cmux/sidebars/*; do
     [ -e "$f" ] || continue

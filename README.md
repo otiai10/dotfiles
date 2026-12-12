@@ -20,7 +20,8 @@ make install   # symlinks, git settings, mise + tools, Claude Code / Codex, logi
 exec zsh
 ```
 
-`make install` asks y/N before replacing an existing file (it is kept as `*.bak`),
+`make install` asks y/N before replacing an existing file (it is kept as `*.bak`), before moving aside Ghostty's
+`~/Library/Application Support/com.mitchellh.ghostty/config` (it would override `config/ghostty/config`),
 before replacing your global gitignore setting (`core.excludesFile`; the old value
 is printed), before switching the cmux sidebar to `workspaces-big`, before changing your login shell to zsh, and before installing mise, Claude Code
 and Codex (Homebrew casks; update them with `brew upgrade`). `YES=1 make install` answers yes to everything.
@@ -53,7 +54,7 @@ Every tool has exactly one install source. Before adding a tool, pick it with th
 | `zsh/zshenv` | `~/.zshenv` (symlink); makes Homebrew and mise tools visible to non-interactive shells |
 | `vim/vimrc` | loaded via `VIMINIT`; `vim/` is prepended to `runtimepath` |
 | `git/gitignore_global` | `core.excludesFile` |
-| `config/` | mirrors `~/.config/` (`mise/config.toml`, `cmux/cmux.json`, `cmux/regroup`, `cmux/sidebars/*`) |
+| `config/` | mirrors `~/.config/` (`mise/config.toml`, `ghostty/config`, `cmux/cmux.json`, `cmux/regroup`, `cmux/sidebars/*`) |
 | `cmuxterm/automations.json` | cmux automation rules (`~/.cmuxterm/`): runs `cmux/regroup` to group workspaces by repository |
 
 Make it yours: edit `zsh/paths`, `zsh/aliases` and `config/mise/config.toml` freely.
