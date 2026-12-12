@@ -16,7 +16,7 @@ tab-inherit-working-directory = false
 split-inherit-working-directory = true
 
 background = #000000
-background-opacity = 0.8
+background-opacity = 0.85
 cursor-style-blink = false
 palette = 2=#B2FF86
 palette = 3=#FFD584
