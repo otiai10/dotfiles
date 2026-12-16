@@ -43,6 +43,9 @@ link "$DOTFILES/config/cmux/regroup" "$HOME/.config/cmux/regroup"
 link "$DOTFILES/cmuxterm/automations.json" "$HOME/.cmuxterm/automations.json"
 # Ghostty (and cmux, which reads the same file).
 link "$DOTFILES/config/ghostty/config" "$HOME/.config/ghostty/config"
+# cmux alone reads this one, after the file above: settings that should differ
+# from standalone Ghostty go here. The cmux settings UI writes to it as well.
+link "$DOTFILES/config/cmux/config.ghostty" "$HOME/Library/Application Support/com.cmuxterm.app/config.ghostty"
 
 # Ghostty on macOS also reads this file after ~/.config/ghostty/config, and
 # whatever it sets wins. Move it aside so the dotfiles version is the only one.

@@ -55,6 +55,7 @@ Every tool has exactly one install source. Before adding a tool, pick it with th
 | `vim/vimrc` | loaded via `VIMINIT`; `vim/` is prepended to `runtimepath` |
 | `git/gitignore_global` | `core.excludesFile` |
 | `config/` | mirrors `~/.config/` (`mise/config.toml`, `ghostty/config`, `cmux/cmux.json`, `cmux/regroup`, `cmux/sidebars/*`) |
+| `config/cmux/config.ghostty` | cmux-only Ghostty settings (`~/Library/Application Support/com.cmuxterm.app/config.ghostty`); overrides `ghostty/config` inside cmux |
 | `cmuxterm/automations.json` | cmux automation rules (`~/.cmuxterm/`): runs `cmux/regroup` to group workspaces by repository |
 
 Make it yours: edit `zsh/paths`, `zsh/aliases` and `config/mise/config.toml` freely.

@@ -1,0 +1,16 @@
+# cmux-only Ghostty settings. Linked to
+# ~/Library/Application Support/com.cmuxterm.app/config.ghostty by `make link`.
+# cmux reads this after ~/.config/ghostty/config, so what is set here wins in
+# cmux; standalone Ghostty never reads it.
+
+surface-tab-bar-font-size = 12.5
+sidebar-font-size = 11
+
+# Workaround for cmux painting the terminal background twice (dotfiles #17).
+# When a pane sets its background with OSC 11 (zsh/prompts does on every cd),
+# cmux 0.65.2 adds a pane fill on top of the window backdrop instead of
+# replacing it, and both use background-opacity. Two layers at 0.61 come out
+# as 1 - 0.39^2 = 0.85, the opacity config/ghostty/config asks for.
+# Remove this line once cmux paints a single layer again: with one layer the
+# terminal would be 0.61 and far too see-through.
+background-opacity = 0.61
