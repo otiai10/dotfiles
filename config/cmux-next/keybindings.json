@@ -1,0 +1,6 @@
+[
+  {"key": "cmd+n", "command": "new.terminal.workspace"},
+  {"key": "cmd+shift+n", "command": "new.agentChat.workspace"},
+  {"key": "cmd+up", "command": "prevSidebarTab", "when": "!paletteOpen && !fileExplorerFocused"},
+  {"key": "cmd+down", "command": "nextSidebarTab", "when": "!paletteOpen && !fileExplorerFocused"}
+]

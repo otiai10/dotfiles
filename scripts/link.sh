@@ -37,6 +37,10 @@ link "$DOTFILES/config/mise/config.toml" "$HOME/.config/mise/config.toml"
 # cmux writes through this symlink (it resolves the link before its atomic
 # replace), so settings changed in the cmux UI show up as a diff in this repo.
 link "$DOTFILES/config/cmux/cmux.json" "$HOME/.config/cmux/cmux.json"
+# cmux Next keeps keyboard shortcuts in a separate file.
+for name in cmux-next.json keybindings.json; do
+    link "$DOTFILES/config/cmux-next/$name" "$HOME/.config/cmux-next/$name"
+done
 # regroup sorts workspaces into per-repository groups; the automation rules
 # run it whenever a workspace is created or a prompt is submitted.
 link "$DOTFILES/config/cmux/regroup" "$HOME/.config/cmux/regroup"
@@ -80,6 +84,10 @@ select_sidebar() {
     name=$1
     cmux=$(command -v cmux || echo /Applications/cmux.app/Contents/Resources/bin/cmux)
     [ -x "$cmux" ] || return 0  # cmux is not installed
+    # Only classic cmux supports "sidebar select".
+    if "$cmux" version 2>/dev/null | grep -q 'cmux-next'; then
+        return 0
+    fi
     current=$(defaults read com.cmuxterm.app cmuxExtensionSidebarProviderId 2>/dev/null || true)
     if [ "$current" = "cmux.sidebar.custom.$name" ]; then
         echo "ok    cmux sidebar $name"

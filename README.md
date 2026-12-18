@@ -55,9 +55,26 @@ Every tool has exactly one install source. Before adding a tool, pick it with th
 | `vim/vimrc` | loaded via `VIMINIT`; `vim/` is prepended to `runtimepath` |
 | `git/gitignore_global` | `core.excludesFile` |
 | `config/` | mirrors `~/.config/` (`mise/config.toml`, `ghostty/config`, `cmux/cmux.json`, `cmux/regroup`, `cmux/sidebars/*`) |
+| `config/cmux-next/cmux-next.json` | cmux Next appearance, terminal tabs and sidebar notifications |
+| `config/cmux-next/keybindings.json` | cmux Next keyboard shortcuts |
 | `config/cmux/config.ghostty` | cmux-only Ghostty settings (`~/Library/Application Support/com.cmuxterm.app/config.ghostty`); overrides `ghostty/config` inside cmux |
 | `cmuxterm/automations.json` | cmux automation rules (`~/.cmuxterm/`): runs `cmux/regroup` to group workspaces by repository |
 
 Make it yours: edit `zsh/paths`, `zsh/aliases` and `config/mise/config.toml` freely.
 
 To move the repo later: `mv` it, then run `make link config` from the new location (dangling links and the `core.excludesFile` setting are re-pointed).
+
+## cmux Next
+
+Run `make link` to link both files into `~/.config/cmux-next/`. If you already
+have local settings, merge any changes you want to keep into the repo first.
+The installer offers to back up each existing file before replacing it.
+
+| Shortcut | Action |
+|---|---|
+| ⌘N | Open a new workspace with a terminal |
+| ⇧⌘N | Open a new workspace with an agent chat |
+| ⌘↑ / ⌘↓ | Select the previous or next sidebar item |
+
+The arrow shortcuts leave the command palette and file explorer controls intact.
+The `workspaces-big` custom sidebar and its selection step are for classic cmux.

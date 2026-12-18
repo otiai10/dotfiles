@@ -1,0 +1,15 @@
+{
+  "appearance": {
+    "backgroundBlur": "glass",
+    "density": "compact",
+    "mode": "dark"
+  },
+  "tabs": {
+    "newTabTemplate": "terminal"
+  },
+  "sidebar": {
+    "workspaceRow": {
+      "notification": false
+    }
+  }
+}
