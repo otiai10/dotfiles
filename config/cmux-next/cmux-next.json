@@ -11,5 +11,8 @@
     "workspaceRow": {
       "notification": false
     }
+  },
+  "phone": {
+    "keepAwake": "always"
   }
 }
